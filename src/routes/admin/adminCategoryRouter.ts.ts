@@ -8,6 +8,7 @@ import { adminUpdateCategorySchema } from "../../schemas/category/updateCategory
 
 const router = Router();
 
+router.get("/", adminCategoryController.getCategoryList)
 router.post("/", validate(createCategorySchema), adminCategoryController.createCategory);
 router.patch("/:id", validate(adminUpdateCategorySchema), adminCategoryController.updateCategory);
 router.patch("/:id/toggle",adminCategoryController.toggleCategoryStatus)
