@@ -86,7 +86,38 @@ const updateCategory = async (req: Request<{ id: string}>, res: Response) => {
     }
 };
 
+// id값만 동적라우팅으로 입력 받아서, 현제 상태를 읽고 반대되는 값으로 저장하는 일
+const toggleCategoryStatus = async (req: Request<{ id: string }>, res: Response) => {
+    try {
+        const id = Number(req.params.id);
+        if (isNaN(id)){
+            res.status(400).json({
+                message: "유효하지 않는 카테고리 ID입니다."
+            });
+            return;
+        }
+        const result =await categoryService.toggleCategoryStatus(id);
+        res.status(200).json({
+            message: "카테고리의 상태가 변경 되었습니다.",
+            data: result,
+        })
+    }catch (error) {
+        if (error instanceof Error) {
+            if (error.message === "CATEGORY_NOT_FOUND") {
+                res.status(404).json({
+                    message: "카테고리를 찾을 수 없습니다.",
+                });
+                return;
+            }
+        }
+        res.status(500).json({
+            message: "카테고리 변경 중 서버 에러가 발생되었습니다."
+        })
+    }
+};
+
 export default {
     createCategory,
     updateCategory,
+    toggleCategoryStatus,
 };
