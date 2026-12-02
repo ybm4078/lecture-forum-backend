@@ -2,12 +2,15 @@ import prisma from "../config/prisma.ts";
 import { CategoryCreateInput, CategoryUpdateInput } from "../generated/prisma/models/Category.ts";
 import { CategoryState } from "../generated/prisma/enums.ts";
 
+const getCategoryById = async (id: number) => {
+    return await prisma.category.findUnique({ where: { id } });
+};
+
 const createCategory = async (data: CategoryCreateInput) => {
     return await prisma.category.create({
         data,
     });
 };
-
 
 const updateCategory = async (id:number, data:CategoryUpdateInput) => {
     // UPDATE category SET name = '뭐뭐' WHERE id = 2;
@@ -25,10 +28,7 @@ const updateCategory = async (id:number, data:CategoryUpdateInput) => {
 const toggleCategoryStatus = async (id:number) => {
     // id값으로 조회해서 category 정보를 가져오고
     // SELECT 쿼리는 prisma의 어떤 메서드?
-    const category = await prisma.category.findUnique({
-        where: {
-            id
-        }});
+    const category = await getCategoryById(id);
     if (!category) {
         throw new Error("Category not found");
     }
@@ -36,15 +36,14 @@ const toggleCategoryStatus = async (id:number) => {
     // status를 반대로 업데이트 하는 일
     const newStatus =
         category.status === CategoryState.ACTIVE ? CategoryState.INACTIVE : CategoryState.ACTIVE;
+    const input: CategoryUpdateInput ={
+        status: newStatus,
+    }
 
-    return prisma.category.update({
-        data: {
-            status: newStatus
-        },
-        where: {
-            id
-        }
-    });
+    // service가 service를 호출
+    return await updateCategory(id, input);
+
+
 };
 
 export default {
