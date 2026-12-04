@@ -7,6 +7,7 @@ import {
 import categoryService from "../../services/categoryService.ts";
 import { Prisma } from "../../generated/prisma/client.ts";
 import { AdminUpdateCategoryInputType } from "../../schemas/category/updateCategory.ts";
+import prisma from "../../config/prisma.ts";
 
 const getCategoryList = async (req: Request, res: Response) => {
     try {
@@ -21,6 +22,31 @@ const getCategoryList = async (req: Request, res: Response) => {
         })
     }
 };
+
+const getCategoryById= async (req: Request<{ id:string}>, res: Response) => {
+    try {
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({ message: "유효하지 않는 카테고리 ID 입니다."})
+            return;
+        }
+
+        const result = await categoryService.getCategoryById(id)
+        if (!result) {
+            throw new Error("카테고리 조회가 없음");
+        }
+        res.status(200).json({
+            message:"카테고리를 성공적으로 불러왔습니다.",
+            data: result,
+        })
+    }catch (error) {
+        if (error instanceof Error && error.message === "카테고리 조회가 없음") {
+            res.status(404).json({ message:"존재하지 않는 카테고리 입니다." });
+            return;
+        }
+        res.status(500).json({ message: "서버 에러가 발생했습니다." });
+    }
+}
 
 const createCategory = async (req: Request, res: Response) => {
     try {
@@ -70,7 +96,7 @@ const updateCategory = async (req: Request<{ id: string}>, res: Response) => {
             return;
         }
         const { name }: AdminUpdateCategoryInputType = req.body; // schema(입력값) 의 타입
-        const input: CategoryUpdateInput = { name }; // 데이터베니스에게 업데이트 요청을 하기 위한 객체 타입 <- prosma
+        const input: CategoryUpdateInput = { name }; // 데이터베이스에게 업데이트 요청을 하기 위한 객체 타입 <- prisma
         const result = await categoryService.updateCategory(id, input);
 
         res.status(200).json({
@@ -135,4 +161,5 @@ export default {
     createCategory,
     updateCategory,
     toggleCategoryStatus,
+    getCategoryById,
 };
