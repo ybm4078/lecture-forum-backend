@@ -15,7 +15,7 @@ const getUserList = async (req: Request, res: Response) => {
         const size = Number(req.query.size) || 20;
 
         // 서비스에게 요청
-        const result = userService.getUserList(page, size);
+        const result = await userService.getUserList(page, size);
 
         res.status(200).json({
             message: "유저 목록을 성공적으로 불러왔습니다.",
