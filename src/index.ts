@@ -34,6 +34,7 @@ app.use(cors({origin: "http://localhost:5173", credentials: true}));
 // 첫번쨰 매개변수의 값인 '/user'로 시작하면. 두번째 매개변수의 파일로 Routing시킴
 app.use("/user", userRouter)
 app.use("/category", categoryRouter )
+app.use("/post", )
 
 // 관리자가 사용해야 하는 라우팅 등록
 app.use("/admin", adminRouter)
