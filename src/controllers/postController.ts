@@ -104,7 +104,60 @@ const updatePost = async (req: AuthRequest, res: Response) => {
     }
 };
 
-const deletePost = async (req: AuthRequest, res: Response) => {};
+const deletePost = async (req: AuthRequest, res: Response) => {
+    try {
+        // 글 번호 꺼내고
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({
+                message: "게시글 번호가 잘못 입력되었습니다.",
+            });
+            return;
+        }
+
+        // 사용자 정보 꺼내고
+        const user = req.user;
+        if (!user) {
+            res.status(401).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+            return;
+        }
+
+        // 글 정보를 가져오고
+        const post = await postService.getPostById(id);
+        if (!post) {
+            res.status(404).json({
+                message: "삭제하려는 게시글이 존재하지 않습니다.",
+            });
+            return;
+        }
+
+        // 이 사람 것이 맞는지 체크
+        if (post.userId !== user.id) {
+            res.status(403).json({
+                message: "게시글 삭제에 대한 권한이 존재하지 않습니다.",
+            });
+            return;
+        }
+
+        const input: PostUpdateInput = {
+            deletedAt: new Date(),
+        };
+
+        // 서비스에게 보내고
+        const result = await postService.updatePost(id, input);
+        res.status(200).json({
+            message: "게시글 삭제가 성공되었습니다.",
+            data: result,
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: "게시글 삭제 중 서버 에러가 발생되었습니다.",
+        });
+    }
+};
 
 export default {
     createPost,
