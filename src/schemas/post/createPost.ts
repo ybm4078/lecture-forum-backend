@@ -6,3 +6,5 @@ export const createPostSchema = updatePostSchema.extend({
 });
 
 export type CreatePostInputType = z.infer<typeof createPostSchema>;
+
+
