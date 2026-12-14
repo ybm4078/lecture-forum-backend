@@ -5,6 +5,7 @@ import { PostCreateInput, PostUpdateInput } from "../generated/prisma/models/Pos
 import postService from "../services/postService.ts";
 import { UpdatePostInputType } from "../schemas/post/updatePost.ts";
 
+// 게시글 목록 조회
 const getPostList = async (req: Request, res: Response) => {
     try {
         const rawCategoryId = req.query.categoryId;
@@ -36,6 +37,7 @@ const getPostList = async (req: Request, res: Response) => {
     }
 };
 
+// 게시글 상세 조회 req.params.id 기준으로
 const getPostById = async (req: AuthRequest, res: Response) => {
     try {
         const id = Number(req.params.id);
@@ -72,6 +74,7 @@ const getPostById = async (req: AuthRequest, res: Response) => {
     }
 };
 
+// 게시글 작성/생성
 const createPost = async (req: AuthRequest, res: Response) => {
     try {
         // req.body 에서 내용을 꺼내서
@@ -109,6 +112,7 @@ const createPost = async (req: AuthRequest, res: Response) => {
     }
 };
 
+// 게시글 수정
 const updatePost = async (req: AuthRequest, res: Response) => {
     try {
         // 글 번호 꺼내고
@@ -171,6 +175,7 @@ const updatePost = async (req: AuthRequest, res: Response) => {
     }
 };
 
+// 게시글 삭제
 const deletePost = async (req: AuthRequest, res: Response) => {
     try {
         // 글 번호 꺼내고
