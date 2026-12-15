@@ -65,6 +65,17 @@ const getPostById = async (req: AuthRequest, res: Response) => {
             return;
         }
 
+        // 이 게시글에 요청한 사용자가 투표를 했는지 안했는지 여부 판별
+        const userId = Number(req.user?.id);
+        const where: VoteWhereInput = {
+            userId: userId,
+            postId: id,
+        };
+        const hasVoted = await voteService.getVote(where);
+
+        // 이 게시글에 1번 항목 투표수와 2번 항목 투표수, 총 투표수를 가져옴
+        const count = await voteService.getCount(id);
+
         const input: PostUpdateInput = {
             views: post.views + 1,
         };
@@ -72,7 +83,13 @@ const getPostById = async (req: AuthRequest, res: Response) => {
 
         res.status(200).json({
             message: "게시글을 성공적으로 불러왔습니다.",
-            data: result,
+            data: {
+                post: result,
+                vote: {
+                    hasVoted,
+                    ...count
+                }
+            }
         });
     } catch (error) {
         console.log(error);
@@ -323,7 +340,7 @@ const cancelVotePost = async (req: AuthRequest<{id:string}>, res: Response) => {
         // DELETE 작업은 조건에 해당하는 것이 없어도 '성공' 처리되기 떄문에
         // 내가 그에 대해서 '없기 때문에 실패 처리' 하고 싶으면 에러를 만들어서 처리할 필요는 있음
         res.status(500).json({
-            message:"삭제 작업이 서버 에러로 실페되었습니다."
+            message:"삭제 작업이 서버 에러로 실패되었습니다."
         })
     }
 };
