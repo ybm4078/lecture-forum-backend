@@ -1,5 +1,6 @@
 import userService from "../src/services/userService.ts";
 import { UserCreateInput } from "../src/generated/prisma/models/User.ts";
+import prisma from "../src/config/prisma.ts";
 
 // 백앤드 프록젝트 안에서는 데이터베이스랑 통신을 진행하는 Service 계층이 존재
 // 사용자를 시딩할 때 이 서비스 계층을 이용할 생각
@@ -29,8 +30,10 @@ async function generateUser(count: number) {
             console.log(`[${i + 1}/${count}] 성공 / ${unique}`);
         } catch (error) {
             console.log(`[${i + 1}/${count}] 실패`);
+        } finally {
+            await prisma.$disconnect();
         }
     }
 }
 
-generateUser(5).then(() => {});
+generateUser(300).then(() => {});
