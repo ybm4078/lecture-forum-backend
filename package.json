@@ -8,9 +8,9 @@
         "prisma:migrate": "prisma migrate dev",
         "prisma:generate": "prisma generate",
         "seed:user": "tsx seed/user.js",
-        "seed:post": "tsx seed/post.js"
+        "seed:post": "tsx seed/post.js",
+        "seed:vote": "tsx seed/vote.js"
     },
-
     "keywords": [],
     "author": "",
     "license": "ISC",
