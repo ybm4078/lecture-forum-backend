@@ -7,8 +7,10 @@
         "dev": "tsx watch src/index.ts",
         "prisma:migrate": "prisma migrate dev",
         "prisma:generate": "prisma generate",
-        "seed:user": "tsx seed/user.js"
+        "seed:user": "tsx seed/user.js",
+        "seed:post": "tsx seed/post.js"
     },
+
     "keywords": [],
     "author": "",
     "license": "ISC",
