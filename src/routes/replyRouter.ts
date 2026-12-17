@@ -2,13 +2,13 @@ import Router from "express";
 import replyController from "../controllers/replyController.ts";
 import { authenticate } from "../middlewares/auth.ts";
 import { validate } from "../middlewares/validate.ts";
-import { createReplySchema } from "../schemas/reply/createReply.ts";
+import { replySchema } from "../schemas/reply/replySchemas.ts";
 
 const router = Router();
 
 router.get("/",replyController.getReplyList);
-router.post("/:postId", authenticate, validate(createReplySchema), replyController.createReply);
-router.patch("/", replyController.updateReply);
+router.post("/:postId", authenticate, validate(replySchema), replyController.createReply);
+router.patch("/:replyId", authenticate, validate(replySchema), replyController.updateReply);
 router.delete("/", replyController.deleteReply);
 
 export default router;
