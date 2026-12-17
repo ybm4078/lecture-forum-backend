@@ -1,0 +1,82 @@
+import { Request, Response } from "express";
+import { AuthRequest } from "../middlewares/auth.ts";
+import { CreateReplyInputType } from "../schemas/reply/createReply.ts";
+import { ReplyCreateInput } from "../generated/prisma/models/Reply.ts";
+import replyService from "../services/replyService.ts";
+import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
+
+const getReplyList = async (req: Request, res: Response) {
+    try {
+
+    } catch (error) {
+
+    }
+}
+
+const createReply = async (req: AuthRequest, res: Response) {
+    try {
+        const user = req.user;
+        if (!user) {
+            res.status(401).json({ message: "로그인이 필요한 서비스입니다." });
+            return;
+        }
+
+        const { postId } = req.params;
+        const parsePostId = Number(postId)
+        if (isNaN(parsePostId)) {
+            res.status(400).json({
+                message: "게시글 번호가 잘못 입력되었습니다.",
+            });
+            return;
+        }
+
+        const { content }: CreateReplyInputType = req.body;
+
+        const input: ReplyCreateInput = {
+            content,
+            post: { connect: { id: parsePostId }},
+            user: { connect: { id: user.id }}
+        };
+
+        // DB에 쓰기 요청 => 사용자ID, 글ID, content
+        const result = await replyService.createReply(input);
+        res.status(200).json({
+            message: "댓글 등록이 완료되었습니다.",
+            data: result,
+        });
+
+    } catch (error) {
+        if (error instanceof PrismaClientKnownRequestError) {
+            if (error.code === "P2025") {
+                res.status(404).json({
+                    message: "존재하지 않는 게기물입니다."
+                });
+                return;
+            }
+        }
+        res.status(500).json({ message: "게시글 작성 중 서버 오류가 발생되었습니다." });
+    }
+}
+
+const updateReply = async (req: Request, res: Response) {
+    try {
+
+    } catch (error) {
+
+    }
+}
+
+const deleteReply = async (req: Request, res: Response) {
+    try {
+
+    } catch (error) {
+
+    }
+}
+
+export default {
+    getReplyList,
+    createReply,
+    updateReply,
+    deleteReply
+}
