@@ -9,6 +9,6 @@ const router = Router();
 router.get("/",replyController.getReplyList);
 router.post("/:postId", authenticate, validate(replySchema), replyController.createReply);
 router.patch("/:replyId", authenticate, validate(replySchema), replyController.updateReply);
-router.delete("/", replyController.deleteReply);
+router.delete("/:replyId", authenticate, replyController.deleteReply);
 
 export default router;
