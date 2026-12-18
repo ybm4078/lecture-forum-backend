@@ -54,7 +54,7 @@ async function seedVotes() {
 
                     await voteService.createVote(dummyData);
                     console.log(
-                        `투표 생성 완료 : 사용자 ID (${selectedUser.id}, 게시물 ID (${post.id}`,
+                        `투표 생성 완료 : 사용자 ID (${selectedUser.id}, 게시물 ID (${post.id})`,
                     );
                 } catch (error) {
                     console.log(`투표 생성 실패 : 게시물 ID (${post.id})`);
@@ -83,7 +83,6 @@ async function seedVotes() {
         //     } catch (error) {
         //         console.log(`투표 생성 실패 : 게시물 ID (${post.id})`);
         //     }
-        // }
     } catch (error) {
         console.log("시딩 작업 중 오류가 발생되었습니다.");
     } finally {
