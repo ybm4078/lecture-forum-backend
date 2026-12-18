@@ -34,28 +34,33 @@ async function seedReply() {
         }
 
         for (const post of posting) {
-            const topic = mockReplyList[Math.floor(Math.random() * mockReplyList.length)];
-            if (!topic) {
-                break;
-            }
+            const targetReplyCount = Math.floor(Math.random() * 30) + 1;
 
-            const user = users[Math.floor(Math.random() * users.length)];
-            if (!user) {
-                break;
-            }
+            // vote에서 했던건, 사용자가 겹치면 안되니까 먼저 사용자 목록을 만들고
+            // 그 이후에 forof를 돌렸으나
+            // reply는 사용자가 겹쳐도 문제가 되지 않음 -> fori를 바로 사용할 것
+            for (let i = 0; i < targetReplyCount; i++) {
+                const user = users[Math.floor(Math.random() * users.length)];
+                if (!user) {
+                    break;
+                }
+                const topic = mockReplyList[Math.floor(Math.random() * mockReplyList.length)];
+                if (!topic) {
+                    break;
+                }
 
-            try {
                 const dummyData: ReplyCreateInput = {
                     content: topic,
                     post: { connect: { id: post.id } },
                     user: { connect: { id: user.id } },
                 };
-
-                await replyService.createReply(dummyData);
-                console.log(`댓글 생성 완료 : 사용자 ID (${user.id}), 게시물 ID (${post.id})`);
-            } catch (error) {
-                console.log(`댓글 생성 실패 : 사용자 ID (${user.id}), 게시물 ID (${post.id})`);
-                console.error(error); // 에러 원인 확인용
+                try {
+                    await replyService.createReply(dummyData);
+                    console.log(`댓글 생성 완료 : 사용자 ID (${user.id}), 게시물 ID (${post.id})`);
+                } catch (error) {
+                    console.log(`댓글 생성 실패 : 사용자 ID (${user.id}), 게시물 ID (${post.id})`);
+                    console.error(error); // 에러 원인 확인용
+                }
             }
         }
 
