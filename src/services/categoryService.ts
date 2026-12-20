@@ -17,6 +17,13 @@ const getCategoryList = async (status?:CategoryState) => {
         where: status ? {status} : {},
         orderBy: {
             id:"desc"
+        },
+        include : {
+            _count: {
+                select: {
+                    posts : true,
+                }
+            }
         }
     });
 };

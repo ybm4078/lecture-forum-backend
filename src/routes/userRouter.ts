@@ -14,5 +14,4 @@ router.post("/login", validate(loginSchema), userController.login);
 router.put("/update", () => {});
 router.delete("/delete", () => {});
 
-
 export default router;
