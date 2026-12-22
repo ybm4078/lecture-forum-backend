@@ -8,7 +8,6 @@ import jwtUtility from "../utils/jwt/jwtUtility.ts";
 import {LoginInputType} from "../schemas/user/login.ts";
 import { AuthRequest } from "../middlewares/auth.ts";
 import { UpdateUserInputType } from "../schemas/user/updateUser.ts";
-import PasswordUtility from "../utils/password/passwordUtility.ts";
 
 // userController 라는 이름의 "user"는
 // 경로 상에서 /user로 시작되는 요청이 들어오게 되는 곳이라서 userController임
@@ -29,9 +28,17 @@ const getMe = async (req: AuthRequest, res: Response) => {
         const userId = user.id;
 
         const result = await userService.getUserById(userId)
+        if (!result) {
+            res.status(401).json({ message: "로그인이 필요한 서비스입니다." });
+            return;
+        }
+
+        const { password: _, deletedAt, ...safeUserInfo } = result;
+
+
         res.status(200).json({
             message: "사용자 정보 조회가 완료되었습니다.",
-            data: result,
+            data: safeUserInfo,
         });
     } catch (error) {
         res.status(500).json({
@@ -87,13 +94,13 @@ const createUser = async (req: Request, res: Response) => {
                 const errorMessage = error.message;
 
                 if (errorMessage.includes("username")) {
-                    res.status(409).json({ message: "이미 사용 중인 아이디입니다." });
+                    return res.status(409).json({ message: "이미 사용 중인 아이디입니다." });
                 }
                 if (errorMessage.includes("nickname")) {
-                    res.status(409).json({ message: "이미 사용 중인 닉네임입니다." });
+                    return res.status(409).json({ message: "이미 사용 중인 닉네임입니다." });
                 }
                 if (errorMessage.includes("email")) {
-                    res.status(409).json({ message: "이미 사용 중인 이메일입니다." });
+                    return res.status(409).json({ message: "이미 사용 중인 이메일입니다." });
                 }
             }
         }
@@ -160,10 +167,13 @@ const updateUser = async (req: AuthRequest, res: Response) => {
         const input: UpdateUserInputType = req.body;
 
         const result = await userService.updateUser(userId,input);
+
+        const { password: _, deletedAt, ...safeUserInfo } = result;
+
         res.status(200).json({
             message: "회원정보 수정이 완료되었습니다.",
-            data: result,
-        })
+            data: safeUserInfo,
+        });
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === "P2002") {
@@ -181,7 +191,7 @@ const updateUser = async (req: AuthRequest, res: Response) => {
         }
 
         console.log(error);
-        res.status(500).json({message: "유저 생성 중 오류가 발생하였습니다"});
+        res.status(500).json({message: "회원정보 수정 중 오류가 발생하였습니다"});
     }
 };
 
@@ -207,14 +217,17 @@ const updatePassword = async (req: AuthRequest, res: Response) => {
         }
         // 2. nextPassword를 가지고 암호화해서
         const data: UserUpdateInput = {
-            password: await PasswordUtility.hashPassword(nextPassword),
+            password: await passwordUtility.hashPassword(nextPassword),
         };
 
         // 3. 서비스에 전달
         const result = await userService.updateUser(userId, data);
+
+        const { password: _, deletedAt, ...safeUserInfo } = result;
+
         res.status(200).json({
             message: "비밀번호 수정이 완료되었습니다.",
-            data: result,
+            data: safeUserInfo,
         });
     } catch (error) {
         if (error instanceof Error) {
