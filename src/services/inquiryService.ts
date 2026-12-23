@@ -5,9 +5,11 @@ import {
     InquiryWhereInput, InquiryWhereUniqueInput,
 } from "../generated/prisma/models/Inquiry.ts";
 
-const getInquiryList = async (userId:number,page:number,size:number) => {
+const getInquiryList = async (page: number, size: number, userId?: number) => {
+    // getInquiryList라는 서비스는 사용자 측 1:1 문의 목록을 출력할 때에도 사용해야 하고 (userId가 들어왔을 때)
+    //                           관리자 측 1:1 문의 목록을 출력할 때에도 사용해야 함(userId가 안 들어왔을 때)
     const where: InquiryWhereInput = {
-        userId,
+        ...(userId && { userId }),
         deletedAt: null,
     };
 
@@ -16,13 +18,18 @@ const getInquiryList = async (userId:number,page:number,size:number) => {
         orderBy: { id: "desc" },
         take: size,
         skip: (page - 1) * size,
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickname: true,
+                },
+            },
+        },
     });
 
     const count = await prisma.inquiry.count({
-        where: {
-            userId,
-            deletedAt: null,
-        },
+        where,
     });
 
     return {
@@ -31,14 +38,22 @@ const getInquiryList = async (userId:number,page:number,size:number) => {
         total: count,
         list,
     };
+};
 
-}
-
-const getInquiry = async (userId: number, inquiryId: number) => {
+const getInquiry = async (inquiryId: number, userId?: number) => {
     return await prisma.inquiry.findUnique({
         where: {
             id: inquiryId,
-            userId,
+            ...(userId && { userId }),
+            deletedAt: null,
+        },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickname: true,
+                },
+            },
         },
     });
 };
