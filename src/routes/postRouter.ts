@@ -8,6 +8,8 @@ import { votePostSchema } from "../schemas/post/votePostSchema.ts";
 
 const router = Router();
 
+router.get("/mypage", authenticate, postController.myPageGetPostList);
+
 router.get("/", postController.getPostList)
 router.get("/:id", authenticate, postController.getPostById);
 router.post("/", authenticate, validate(createPostSchema), postController.createPost);

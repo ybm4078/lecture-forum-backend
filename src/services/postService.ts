@@ -1,4 +1,8 @@
-import { PostCreateInput, PostUpdateInput } from "../generated/prisma/models/Post.ts";
+import {
+    PostCreateInput,
+    PostUpdateInput,
+    PostWhereInput,
+} from "../generated/prisma/models/Post.ts";
 import prisma from "../config/prisma.ts";
 
 const getPostById = async (id: number) => {
@@ -97,8 +101,43 @@ const updatePost = async (id: number, data: PostUpdateInput) => {
                     name: true,
                 },
             },
+
         },
     });
+};
+
+const myPageGetPostList = async (userId: number,page: number, size: number) => {
+
+    const where: PostWhereInput = {
+        userId,
+        deletedAt: null,
+    };
+
+    const list = await prisma.post.findMany({
+        where,
+        orderBy: { id: "desc" },
+        take: size,
+        skip: (page - 1) * size,
+        include: {
+            _count: {
+                select: {
+                    replies: true,
+                    votes: true,
+                },
+            },
+        },
+    });
+
+    const count = await prisma.post.count({
+        where,
+    });
+
+    return {
+        page,
+        size,
+        total: count,
+        list,
+    };
 };
 
 export default {
@@ -106,4 +145,5 @@ export default {
     getPostList,
     createPost,
     updatePost,
+    myPageGetPostList,
 };

@@ -1,4 +1,8 @@
-import { ReplyCreateInput, ReplyUpdateInput } from "../generated/prisma/models/Reply.ts";
+import {
+    ReplyCreateInput,
+    ReplyUpdateInput,
+    ReplyWhereInput,
+} from "../generated/prisma/models/Reply.ts";
 import prisma from "../config/prisma.ts";
 
 const getReplyById = async (id: number) => {
@@ -58,9 +62,42 @@ const updateReply = async (id:number, input: ReplyUpdateInput) => {
     });
 }
 
+const myPageGetReplyList = async (userId: number, page: number, size: number) => {
+    const where: ReplyWhereInput = {
+        userId,
+        deletedAt: null,
+    };
+
+    const list = await prisma.reply.findMany({
+        where,
+        orderBy: { id: "desc" },
+        take: size,
+        skip: (page - 1) * size,
+        include: {
+            post: {
+                select: {
+                    id: true,
+                },
+            },
+        },
+    });
+
+    const count = await prisma.reply.count({
+        where,
+    });
+
+    return {
+        page,
+        size,
+        total: count,
+        list,
+    };
+};
+
 export default {
     createReply,
     getReplyById,
     updateReply,
     getReplyList,
+    myPageGetReplyList,
 };

@@ -6,6 +6,7 @@ import { replySchema } from "../schemas/reply/replySchemas.ts";
 
 const router = Router();
 
+router.get("/mypage",authenticate,replyController.myPageGetReplyList)
 router.get("/:postId",authenticate, replyController.getReplyList);
 router.post("/:postId", authenticate, validate(replySchema), replyController.createReply);
 router.patch("/:replyId", authenticate, validate(replySchema), replyController.updateReply);
