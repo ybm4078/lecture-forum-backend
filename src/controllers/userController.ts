@@ -47,6 +47,17 @@ const getMe = async (req: AuthRequest, res: Response) => {
     }
 };
 
+const getMy = (req: AuthRequest, res: Response): void => {
+    // 이대로 전달을 하면, req.user에 password 항목이 있으니 이게 문제가 되지 않느냐
+    if (!req.user) return;
+    const { password, ...data } = req.user;
+
+    res.status(200).json({
+        message: "토큰이 정상적으로 확인되었습니다.",
+        data,
+    });
+};
+
 
 const createUser = async (req: Request, res: Response) => {
     // 1. 프로트엔드에서 보내온 정보를 편지에서 읽고
@@ -244,6 +255,7 @@ const updatePassword = async (req: AuthRequest, res: Response) => {
 
 export default {
     getMe,
+    getMy,
     createUser,
     login,
     updateUser,

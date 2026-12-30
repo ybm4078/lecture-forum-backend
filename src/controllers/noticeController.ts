@@ -1,5 +1,8 @@
 import { Request, Response } from "express";
 import noticeService from "../services/noticeService.ts";
+import {PostUpdateInput} from "../generated/prisma/models/Post.ts";
+import {NoticeUpdateInput} from "../generated/prisma/models/Notice.ts";
+import postService from "../services/postService.ts";
 
 const getNoticeList = async (req: Request, res: Response) => {
     try {
@@ -28,7 +31,18 @@ const getNoticeById =async (req: Request<{id: string}>, res: Response) => {
             });
             return;
         }
-        const result = await noticeService.getNoticeById(id);
+        const notice = await noticeService.getNoticeById(id);
+        if (!notice) {
+            res.status(404).json({
+                message: "존재하지 않는 공지사항입니다.",
+            });
+            return;
+        }
+
+        const input: NoticeUpdateInput = {
+            views: notice.views + 1,
+        };
+        const result = await noticeService.updateNotice(id, input);
         res.status(200).json({
             message: "공지사항 게시글을 성공적으로 불러왔습니다.",
             data: result,

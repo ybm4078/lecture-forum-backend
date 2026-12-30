@@ -12,6 +12,7 @@ import { updatePasswordSchema } from "../schemas/user/updatePassword.ts";
 
 const router = Router();
 
+router.get("/getmy", authenticate, userController.getMy);
 router.get("/",authenticate, userController.getMe)
 router.post("/create", validate(createUserSchema), userController.createUser);
 router.post("/login", validate(loginSchema), userController.login);

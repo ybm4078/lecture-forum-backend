@@ -65,8 +65,8 @@ const getUserList = async (page: number, size: number) => {
 
 const getUserById = async (id:number) => {
     return await prisma.user.findUnique({
-        where: {id: id}
-    })
+        where: { id: id },
+    });
 }
 
 const updateUser = async (id: number, input: UserUpdateInput) => {

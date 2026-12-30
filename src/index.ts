@@ -41,7 +41,7 @@ app.use("/category", categoryRouter )
 app.use("/post", postRouter);
 app.use("/reply", replyRouter)
 app.use("/inquiry",inquiryRouter);
-app.use("notice",noticeRouter)
+app.use("/notice",noticeRouter)
 
 // 관리자가 사용해야 하는 라우팅 등록
 app.use("/admin", adminRouter)
