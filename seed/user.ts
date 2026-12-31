@@ -36,4 +36,4 @@ async function generateUser(count: number) {
     }
 }
 
-generateUser(300).then(() => {});
+generateUser(5).then(() => {});

@@ -68,11 +68,20 @@ const getPostList = async (page: number, size: number, categoryId: number | unde
         where,
     });
 
+    const deletedTotal = await prisma.post.count({
+        where: {
+            deletedAt: {
+                not: null,
+            },
+        },
+    });
+
     return {
         page,
         size,
         list,
         total,
+        deletedTotal,
     };
 };
 

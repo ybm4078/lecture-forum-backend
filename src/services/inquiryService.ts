@@ -32,11 +32,20 @@ const getInquiryList = async (page: number, size: number, userId?: number) => {
         where,
     });
 
+    const deletedTotal = await prisma.inquiry.count({
+        where: {
+            answer: {
+                not: null,
+            },
+        },
+    });
+
     return {
         page,
         size,
         total: count,
         list,
+        deletedTotal,
     };
 };
 
